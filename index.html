@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lazuwa.id — Modest Fashion Syar'i & Style</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif Mewah) & Montserrat (Sans-Serif Minimalis) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lazuwa: {
+                            bg: '#E8E5E0',
+                            surface: '#FAF9F6',
+                            card: '#FFFFFF',
+                            border: '#D6D1C9',
+                            charcoal: '#232323',
+                            muted: '#5C5852',
+                            accent: '#3A3733'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Stylesheet Eksternal -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#232323] selection:text-[#FAF9F6]">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header Navigasi -->
+    <header class="sticky top-0 z-40 bg-[#E8E5E0]/95 backdrop-blur-md border-b border-[#D6D1C9]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo Header (Gambar Sendiri) -->
+                <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left focus:outline-none group">
+                    <img src="assets/logo-lazuwa.jpeg"
+                         alt="Logo lazuwa.id"
+                         class="h-14 sm:h-16 w-auto object-contain mix-blend-multiply scale-110">
+                    <div class="hidden md:block border-l border-[#D6D1C9] pl-3">
+                        <p class="text-[10px] tracking-[0.25em] uppercase text-[#5C5852] group-hover:text-[#232323] transition-colors">
+                            Modest Fashion<br>Syar'i &amp; Style
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden sm:flex items-center space-x-2 md:space-x-6">
+                    <button onclick="navigateTo('beranda')" id="nav-beranda" class="nav-btn px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all">
+                        Beranda
+                    </button>
+                    <button onclick="navigateTo('keranjang')" id="nav-keranjang" class="nav-btn px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all flex items-center gap-2">
+                        <span>Keranjang</span>
+                        <span id="header-product-count" class="bg-[#232323] text-[#FAF9F6] text-[10px] px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="navigateTo('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all flex items-center gap-1.5 border border-[#232323]/30">
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                        <span id="nav-admin-label">Login Admin</span>
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center gap-2 sm:hidden">
+                    <button onclick="navigateTo('keranjang')" class="p-2.5 rounded-full bg-[#FAF9F6] border border-[#D6D1C9] text-[#232323] relative" aria-label="Keranjang">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span id="mobile-product-count" class="absolute -top-1 -right-1 bg-[#232323] text-[#FAF9F6] text-[9px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="toggleMobileMenu()" id="mobile-menu-btn" class="p-2.5 rounded-full bg-[#232323] text-[#FAF9F6]" aria-label="Menu">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden sm:hidden bg-[#FAF9F6] border-b border-[#D6D1C9] px-4 pt-3 pb-5 space-y-2">
+            <button onclick="navigateTo('beranda'); toggleMobileMenu()" id="mob-nav-beranda" class="w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-[0.2em] font-medium flex items-center gap-3">
+                <i data-lucide="home" class="w-4 h-4"></i> Beranda
+            </button>
+            <button onclick="navigateTo('keranjang'); toggleMobileMenu()" id="mob-nav-keranjang" class="w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-between">
+                <span class="flex items-center gap-3"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Keranjang Katalog</span>
+                <span id="mob-drawer-count" class="bg-[#232323] text-[#FAF9F6] text-[10px] px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button onclick="navigateTo('admin'); toggleMobileMenu()" id="mob-nav-admin" class="w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-[0.2em] font-medium flex items-center gap-3">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="mob-admin-label">Login Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow">
+
+        <!-- ==================== HALAMAN 1: BERANDA ==================== -->
+        <section id="page-beranda" class="fade-in">
+            <!-- Hero Section Identitas Brand -->
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 md:pt-10 md:pb-16 text-center">
+                <!-- Logo Gambar Sendiri -->
+                <div class="mb-2 inline-block">
+                    <img src="assets/logo-lazuwa.jpeg"
+                         alt="Logo lazuwa.id"
+                         class="w-64 sm:w-80 md:w-96 h-auto mx-auto object-contain mix-blend-multiply">
+                </div>
+
+                <p class="max-w-2xl mx-auto text-sm sm:text-base text-[#5C5852] leading-relaxed mb-8 font-light -mt-2">
+                    Koleksi busana muslim &amp; perlengkapan ibadah dengan desain anggun, syar'i, dan nyaman dikenakan sehari-hari. Pilih produk favorit Anda di menu Keranjang dan lanjutkan transaksi dengan aman melalui toko resmi kami.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="navigateTo('keranjang')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-[#232323] text-[#FAF9F6] text-xs uppercase tracking-[0.22em] font-medium hover:bg-[#3A3733] transition-all shadow-sm flex items-center justify-center gap-3">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Lihat Keranjang &amp; Katalog</span>
+                    </button>
+                    <a href="#official-stores" class="w-full sm:w-auto px-8 py-4 rounded-full bg-[#FAF9F6] text-[#232323] border border-[#D6D1C9] text-xs uppercase tracking-[0.22em] font-medium hover:border-[#232323] transition-all flex items-center justify-center gap-2">
+                        <span>Kunjungi Toko Resmi</span>
+                        <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Menu Toko Resmi (Shopee, TikTok/Tokopedia, Blibli) -->
+            <div id="official-stores" class="bg-[#FAF9F6] border-y border-[#D6D1C9] py-14 sm:py-20">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-[10px] uppercase tracking-[0.3em] text-[#5C5852] block mb-2">Official Marketplace</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#232323]">Toko Resmi lazuwa.id</h2>
+                        <div class="w-12 h-[1px] bg-[#232323] mx-auto mt-4"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Kartu Shopee -->
+                        <a id="store-link-shopee" href="https://id.shp.ee/hMYjpb2Q" target="_blank" rel="noopener noreferrer" class="group bg-[#FFFFFF] rounded-2xl p-7 border border-[#D6D1C9] hover:border-[#232323] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md">
+                            <div>
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="w-12 h-12 rounded-xl bg-[#EE4D2D]/10 text-[#EE4D2D] flex items-center justify-center">
+                                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-[#E8E5E0] text-[#232323]">Official Store</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-[#232323] mb-2">Shopee lazuwa.id</h3>
+                                <p class="text-xs text-[#5C5852] leading-relaxed mb-6">
+                                    Nikmati promo gratis ongkir, voucher toko, dan pembayaran COD melalui toko resmi kami di Shopee.
+                                </p>
+                            </div>
+                            <div class="pt-4 border-t border-[#E8E5E0] flex items-center justify-between text-xs uppercase tracking-[0.18em] font-medium text-[#232323] group-hover:translate-x-1 transition-transform">
+                                <span>Buka Toko Shopee</span>
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </div>
+                        </a>
+
+                        <!-- Kartu TikTok / Tokopedia -->
+                        <a id="store-link-tiktok" href="https://vt.tokopedia.com/t/ZS95v1Q11xTtk-53cqq/" target="_blank" rel="noopener noreferrer" class="group bg-[#FFFFFF] rounded-2xl p-7 border border-[#D6D1C9] hover:border-[#232323] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md">
+                            <div>
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="w-12 h-12 rounded-xl bg-[#232323]/10 text-[#232323] flex items-center justify-center">
+                                        <i data-lucide="play-circle" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-[#E8E5E0] text-[#232323]">Shop | Tokopedia</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-[#232323] mb-2">TikTok / Tokopedia</h3>
+                                <p class="text-xs text-[#5C5852] leading-relaxed mb-6">
+                                    Tonton ulasan detail bahan secara langsung dan checkout mudah lewat TikTok Shop &amp; Tokopedia.
+                                </p>
+                            </div>
+                            <div class="pt-4 border-t border-[#E8E5E0] flex items-center justify-between text-xs uppercase tracking-[0.18em] font-medium text-[#232323] group-hover:translate-x-1 transition-transform">
+                                <span>Buka TikTok / Tokopedia</span>
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </div>
+                        </a>
+
+                        <!-- Kartu Blibli -->
+                        <a id="store-link-blibli" href="https://www.blibli.com" target="_blank" rel="noopener noreferrer" class="group bg-[#FFFFFF] rounded-2xl p-7 border border-[#D6D1C9] hover:border-[#232323] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md">
+                            <div>
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="w-12 h-12 rounded-xl bg-[#0095DA]/10 text-[#0095DA] flex items-center justify-center">
+                                        <i data-lucide="store" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-[#E8E5E0] text-[#232323]">Official Merchant</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-[#232323] mb-2">Blibli lazuwa.id</h3>
+                                <p class="text-xs text-[#5C5852] leading-relaxed mb-6">
+                                    Belanja koleksi modest wear original dengan jaminan pengiriman cepat &amp; terpercaya di Blibli.
+                                </p>
+                            </div>
+                            <div class="pt-4 border-t border-[#E8E5E0] flex items-center justify-between text-xs uppercase tracking-[0.18em] font-medium text-[#232323] group-hover:translate-x-1 transition-transform">
+                                <span>Buka Toko Blibli</span>
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Kategori Koleksi -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-[0.3em] text-[#5C5852] block mb-2">Koleksi Pilihan</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#232323]">Kategori Busana &amp; Ibadah</h2>
+                    </div>
+                    <button onclick="navigateTo('keranjang')" class="text-xs uppercase tracking-[0.2em] font-medium text-[#232323] border-b border-[#232323] pb-1 self-start sm:self-auto hover:text-[#5C5852] transition-colors">
+                        Lihat Semua Produk &rarr;
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" id="home-category-grid">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== HALAMAN 2: KERANJANG (KATALOG ETALASE) ==================== -->
+        <section id="page-keranjang" class="hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <!-- Header Halaman Keranjang -->
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-[10px] uppercase tracking-[0.3em] text-[#5C5852] block mb-2">Etalase &amp; Detail Ukuran</span>
+                <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-[#232323] mb-3">Keranjang Belanja</h1>
+                <p class="text-xs sm:text-sm text-[#5C5852] leading-relaxed">
+                    Periksa detail bahan dan ukuran pakaian sebelum membeli. Pilih produk yang Anda inginkan lalu klik tombol marketplace (TikTok/Tokopedia, Shopee, atau Blibli) untuk langsung menuju halaman produk.
+                </p>
+            </div>
+
+            <!-- Filter & Pencarian Bar -->
+            <div class="bg-[#FAF9F6] rounded-2xl p-4 sm:p-6 border border-[#D6D1C9] mb-8 shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <!-- Kolom Option / Dropdown Kategori -->
+                    <div class="md:col-span-5">
+                        <label for="category-select" class="block text-[10px] uppercase tracking-[0.2em] text-[#5C5852] mb-1.5 font-medium">
+                            Pilih Kategori Produk
+                        </label>
+                        <div class="relative">
+                            <select id="category-select" onchange="handleCategoryChange(this.value)" class="w-full appearance-none bg-[#FFFFFF] border border-[#D6D1C9] text-[#232323] text-xs sm:text-sm rounded-xl px-4 py-3 pr-10 focus:outline-none focus:border-[#232323] transition-colors cursor-pointer">
+                                <option value="Semua Kategori">Semua Kategori</option>
+                                <option value="Pria">Pria</option>
+                                <option value="Wanita">Wanita</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-[#5C5852] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Pencarian Nama Produk -->
+                    <div class="md:col-span-5">
+                        <label for="search-input" class="block text-[10px] uppercase tracking-[0.2em] text-[#5C5852] mb-1.5 font-medium">
+                            Cari Nama Produk / Ukuran
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="search-input" oninput="renderProducts()" placeholder="Ketik nama baju, bahan, atau ukuran..." class="w-full bg-[#FFFFFF] border border-[#D6D1C9] text-[#232323] text-xs sm:text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-[#232323] transition-colors">
+                            <i data-lucide="search" class="w-4 h-4 text-[#5C5852] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                    </div>
+
+                    <!-- Info Jumlah Produk -->
+                    <div class="md:col-span-2 flex md:justify-end items-end h-full pt-2 md:pt-5">
+                        <span id="filter-result-info" class="text-xs text-[#5C5852] font-medium">
+                            Menampilkan 0 produk
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Tombol Filter Cepat (Pills) -->
+                <div class="flex items-center gap-2 overflow-x-auto pt-4 mt-4 border-t border-[#E8E5E0] pb-1" id="category-pills">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Grid Kartu Produk -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Kartu produk dirender di sini -->
+            </div>
+
+            <!-- Empty State jika tidak ada produk -->
+            <div id="empty-products-state" class="hidden text-center py-16 bg-[#FAF9F6] rounded-2xl border border-[#D6D1C9]">
+                <i data-lucide="package-open" class="w-12 h-12 text-[#5C5852] mx-auto mb-3 stroke-[1.5]"></i>
+                <h3 class="font-serif text-2xl font-semibold text-[#232323] mb-1">Produk Tidak Ditemukan</h3>
+                <p class="text-xs text-[#5C5852] mb-5">Tidak ada produk pada kategori atau kata kunci pencarian tersebut.</p>
+                <button onclick="resetFilters()" class="px-6 py-2.5 rounded-full bg-[#232323] text-[#FAF9F6] text-xs uppercase tracking-[0.2em]">
+                    Tampilkan Semua Produk
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== HALAMAN 3: LOGIN & DASHBOARD ADMIN ==================== -->
+        <section id="page-admin" class="hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+
+            <!-- VIEW A: FORM LOGIN ADMIN -->
+            <div id="admin-login-view" class="max-w-md mx-auto bg-[#FAF9F6] rounded-2xl p-8 sm:p-10 border border-[#D6D1C9] shadow-sm">
+                <div class="text-center mb-8">
+                    <div class="w-12 h-12 rounded-full bg-[#232323] text-[#FAF9F6] flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <h1 class="font-serif text-3xl font-semibold text-[#232323]">Login Pemilik Toko</h1>
+                    <p class="text-xs text-[#5C5852] mt-1">Masuk untuk mengelola katalog produk &amp; tautan toko lazuwa.id</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[#232323] font-medium mb-1.5">Username</label>
+                        <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#232323]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[#232323] font-medium mb-1.5">Password</label>
+                        <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#232323]">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-full bg-[#232323] text-[#FAF9F6] text-xs uppercase tracking-[0.22em] font-medium hover:bg-[#3A3733] transition-colors mt-2">
+                        Masuk ke Dashboard
+                    </button>
+                </form>
+
+                <!-- Info Autentikasi Database -->
+                <div class="mt-6 p-4 rounded-xl bg-[#E8E5E0]/70 border border-[#D6D1C9] text-center">
+                    <p class="text-[11px] text-[#5C5852]">
+                        <span class="font-semibold text-[#232323]">Autentikasi Database MySQL</span><br>
+                        Masuk menggunakan akun admin yang terdaftar pada tabel <code class="bg-[#FFFFFF] px-1.5 py-0.5 rounded text-[#232323] font-semibold">users</code>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- VIEW B: DASHBOARD ADMIN (SETELAH LOGIN) -->
+            <div id="admin-dashboard-view" class="hidden space-y-8">
+                <!-- Header Dashboard -->
+                <div class="bg-[#FAF9F6] rounded-2xl p-6 border border-[#D6D1C9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-[#5C5852]">Panel Pengelola Toko</span>
+                        <h1 class="font-serif text-3xl font-semibold text-[#232323]">Dashboard Admin lazuwa.id</h1>
+                        <p class="text-xs text-[#5C5852] mt-0.5">Data produk &amp; tautan toko tersimpan secara real-time di database MySQL.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="resetToDefaultData()" class="px-4 py-2.5 rounded-full bg-[#FFFFFF] border border-[#D6D1C9] text-[#5C5852] hover:text-[#232323] hover:border-[#232323] text-[11px] uppercase tracking-[0.15em] transition-colors flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Awal
+                        </button>
+                        <button onclick="handleAdminLogout()" class="px-5 py-2.5 rounded-full bg-[#232323] text-[#FAF9F6] text-[11px] uppercase tracking-[0.15em] hover:bg-[#3A3733] transition-colors flex items-center gap-1.5">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi Admin -->
+                <div class="flex border-b border-[#D6D1C9] gap-6">
+                    <button onclick="switchAdminTab('produk')" id="tab-btn-produk" class="pb-3 text-xs uppercase tracking-[0.2em] font-semibold border-b-2 border-[#232323] text-[#232323]">
+                        Kelola Produk Keranjang
+                    </button>
+                    <button onclick="switchAdminTab('toko')" id="tab-btn-toko" class="pb-3 text-xs uppercase tracking-[0.2em] font-medium border-b-2 border-transparent text-[#5C5852] hover:text-[#232323]">
+                        Pengaturan Link Toko Beranda
+                    </button>
+                </div>
+
+                <!-- TAB 1: KELOLA PRODUK KERANJANG -->
+                <div id="admin-tab-produk" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Form Tambah / Edit Produk -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-[#FAF9F6] rounded-2xl p-6 border border-[#D6D1C9] sticky top-24">
+                            <div class="flex items-center justify-between mb-5">
+                                <h2 id="form-product-title" class="font-serif text-2xl font-semibold text-[#232323]">Tambah Produk Baru</h2>
+                                <button type="button" id="cancel-edit-btn" onclick="cancelEditProduct()" class="hidden text-xs text-red-700 underline">
+                                    Batal Edit
+                                </button>
+                            </div>
+
+                            <form id="product-form" onsubmit="handleSaveProduct(event)" class="space-y-4">
+                                <input type="hidden" id="prod-id">
+
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Nama Produk *</label>
+                                    <input type="text" id="prod-name" required placeholder="Contoh: Gamis Syar'i Aisyah Set Khimar" class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#232323]">
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Kategori Produk *</label>
+                                    <select id="prod-category" required class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#232323]">
+                                        <option value="Pria">Pria</option>
+                                        <option value="Wanita">Wanita</option>
+                                    </select>
+                                </div>
+
+                                <!-- Foto Produk: Upload File atau URL -->
+                                <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#D6D1C9] space-y-2.5">
+                                    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium">Foto Produk (Upload dari HP/PC atau URL)</label>
+
+                                    <input type="file" id="prod-image-file" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-[#5C5852] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-medium file:bg-[#232323] file:text-[#FAF9F6] hover:file:bg-[#3A3733] cursor-pointer">
+
+                                    <div class="text-center text-[10px] text-[#5C5852]">— ATAU TEMPEL LINK GAMBAR —</div>
+
+                                    <input type="url" id="prod-image-url" oninput="previewImageUrl(this.value)" placeholder="https://contoh.com/foto-baju.jpg" class="w-full bg-[#FAF9F6] border border-[#D6D1C9] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#232323]">
+
+                                    <!-- Preview Foto -->
+                                    <div id="prod-image-preview-box" class="hidden pt-2">
+                                        <div class="relative w-24 h-28 rounded-lg overflow-hidden border border-[#D6D1C9] mx-auto">
+                                            <img id="prod-image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Keterangan Produk &amp; Detail Ukuran *</label>
+                                    <textarea id="prod-desc" rows="3" required placeholder="Contoh: Bahan Ceruty Babydoll Premium full furing, busui friendly.&#10;Ukuran: S (LD 96), M (LD 100), L (LD 106), XL (LD 112) | PB 140 cm." class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#232323]"></textarea>
+                                </div>
+
+                                <!-- Link 3 Marketplace -->
+                                <div class="space-y-3 pt-2 border-t border-[#E8E5E0]">
+                                    <p class="text-[10px] uppercase tracking-[0.18em] text-[#5C5852] font-semibold">Tautan Pembelian Produk</p>
+
+                                    <div>
+                                        <label class="block text-[11px] text-[#232323] mb-1">Link TikTok / Tokopedia</label>
+                                        <input type="url" id="prod-link-tiktok" placeholder="https://vt.tokopedia.com/..." class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#232323]">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] text-[#232323] mb-1">Link Shopee</label>
+                                        <input type="url" id="prod-link-shopee" placeholder="https://id.shp.ee/..." class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#232323]">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] text-[#232323] mb-1">Link Blibli</label>
+                                        <input type="url" id="prod-link-blibli" placeholder="https://www.blibli.com/..." class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#232323]">
+                                    </div>
+                                </div>
+
+                                <button type="submit" id="submit-product-btn" class="w-full py-3.5 rounded-full bg-[#232323] text-[#FAF9F6] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#3A3733] transition-colors">
+                                    Simpan ke Keranjang Katalog
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Produk Admin (Edit / Hapus) -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-[#FAF9F6] rounded-2xl p-6 border border-[#D6D1C9]">
+                            <div class="flex items-center justify-between mb-5">
+                                <h2 class="font-serif text-2xl font-semibold text-[#232323]">Daftar Produk Aktif (<span id="admin-total-count">0</span>)</h2>
+                            </div>
+                            <div id="admin-product-list" class="space-y-4">
+                                <!-- Daftar produk admin dirender di sini -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PENGATURAN LINK TOKO BERANDA -->
+                <div id="admin-tab-toko" class="hidden max-w-2xl">
+                    <div class="bg-[#FAF9F6] rounded-2xl p-6 sm:p-8 border border-[#D6D1C9]">
+                        <h2 class="font-serif text-2xl font-semibold text-[#232323] mb-2">Link Utama Toko di Halaman Beranda</h2>
+                        <p class="text-xs text-[#5C5852] mb-6">Perbarui tautan profil toko utama lazuwa.id yang muncul pada menu Beranda.</p>
+
+                        <form onsubmit="handleSaveStoreLinks(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Link Toko Shopee Utama</label>
+                                <input type="url" id="setting-store-shopee" required class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:border-[#232323]">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Link Toko TikTok / Tokopedia Utama</label>
+                                <input type="url" id="setting-store-tiktok" required class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:border-[#232323]">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-[0.18em] text-[#232323] font-medium mb-1">Link Toko Blibli Utama</label>
+                                <input type="url" id="setting-store-blibli" required class="w-full bg-[#FFFFFF] border border-[#D6D1C9] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:border-[#232323]">
+                            </div>
+                            <button type="submit" class="px-8 py-3.5 rounded-full bg-[#232323] text-[#FAF9F6] text-xs uppercase tracking-[0.2em] font-medium hover:bg-[#3A3733] transition-colors">
+                                Simpan Pengaturan Toko
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Detail Produk (Saat Kartu Produk Diklik) -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden bg-[#232323]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#FAF9F6] rounded-2xl max-w-2xl w-full overflow-hidden border border-[#D6D1C9] shadow-2xl fade-in max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-[#D6D1C9] bg-[#FFFFFF]">
+                <span id="modal-category" class="text-[10px] uppercase tracking-[0.25em] px-3 py-1 rounded-full bg-[#E8E5E0] text-[#232323] font-medium">Kategori</span>
+                <button onclick="closeProductModal()" class="p-1.5 rounded-full hover:bg-[#E8E5E0] text-[#232323] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-12 gap-6">
+                <div class="sm:col-span-5">
+                    <div class="aspect-[3/4] rounded-xl overflow-hidden bg-[#E8E5E0] border border-[#D6D1C9]">
+                        <img id="modal-image" src="" alt="Foto Produk" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div class="sm:col-span-7 flex flex-col justify-between">
+                    <div>
+                        <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-[#232323] mb-3">Nama Produk</h3>
+                        <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#D6D1C9] mb-5">
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-[#5C5852] mb-1.5 font-semibold">Keterangan &amp; Detail Ukuran</p>
+                            <p id="modal-desc" class="text-xs sm:text-sm text-[#232323] whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-[#5C5852] mb-2.5 font-semibold text-center sm:text-left">Pilih Toko untuk Membeli:</p>
+                        <div id="modal-links" class="space-y-2.5">
+                            <!-- Tombol 3 marketplace dirender di sini -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus (Pengganti confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-[#232323]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#FAF9F6] rounded-2xl max-w-sm w-full p-6 border border-[#D6D1C9] shadow-xl text-center">
+            <div class="w-11 h-11 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-[#232323] mb-1">Hapus Produk?</h3>
+            <p id="confirm-modal-text" class="text-xs text-[#5C5852] mb-6">Produk ini akan dihapus dari katalog keranjang.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-full bg-[#FFFFFF] border border-[#D6D1C9] text-xs uppercase tracking-[0.15em] text-[#232323]">
+                    Batal
+                </button>
+                <button id="confirm-modal-yes" class="flex-1 py-2.5 rounded-full bg-red-700 text-white text-xs uppercase tracking-[0.15em]">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#FAF9F6] border-t border-[#D6D1C9] py-10 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <img src="assets/logo-lazuwa.jpeg"
+                     alt="Logo lazuwa.id"
+                     class="h-16 w-auto mx-auto md:mx-0 object-contain mix-blend-multiply">
+                <p class="text-[10px] uppercase tracking-[0.28em] text-[#5C5852] mt-1">Modest Fashion Syar'i &amp; Style</p>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-[#5C5852]">
+                <button onclick="navigateTo('beranda')" class="hover:text-[#232323] transition-colors">Beranda</button>
+                <button onclick="navigateTo('keranjang')" class="hover:text-[#232323] transition-colors">Keranjang</button>
+                <button onclick="navigateTo('admin')" class="hover:text-[#232323] transition-colors">Admin</button>
+            </div>
+            <p class="text-[11px] text-[#5C5852]">
+                &copy; 2026 lazuwa.id. Hak Cipta Dilindungi.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Aplikasi Eksternal -->
+    <script src="app.js"></script>
+</body>
+</html>
